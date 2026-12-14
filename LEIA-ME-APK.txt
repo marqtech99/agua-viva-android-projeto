@@ -1,0 +1,25 @@
+ÁGUA VIVA — PROJETO ANDROID (APK)
+
+Este projeto empacota o protótipo PWA em um aplicativo Android nativo com WebView,
+carregando os arquivos localmente (não precisa hospedar o site para abrir o app).
+
+GERAR APK NO ANDROID STUDIO
+1. Instale Android Studio (com Android SDK 35) e JDK 17.
+2. Abra a pasta deste projeto (a que contém settings.gradle).
+3. Aguarde a sincronização do Gradle.
+4. Menu Build > Build Bundle(s) / APK(s) > Build APK(s).
+5. O APK de teste ficará em app/build/outputs/apk/debug/app-debug.apk.
+6. Copie o APK para o celular Android e abra-o para instalar. Se solicitado,
+   permita instalação de apps desta origem.
+
+GERAR APK AUTOMATICAMENTE
+O workflow .github/workflows/build-apk.yml compila o APK quando o projeto é enviado
+para um repositório GitHub (ou manualmente em Actions > Build APK). Baixe o artefato
+agua-viva-apk ao final da execução.
+
+OBSERVAÇÕES
+- Pacote: br.com.aguaviva.app
+- Versão: 1.0 (debug)
+- O conteúdo do protótipo foi preservado. Fontes externas podem precisar de internet;
+  a interface e os arquivos principais ficam dentro do APK.
+- Para publicar na Play Store, gere uma versão release assinada.

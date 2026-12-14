@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12505C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Água Viva">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Água Viva – Protótipo</title>
+<meta name="claude:search" content="Protótipo navegável de um aplicativo bíblico cristão chamado Água Viva. Mostra o leitor da Bíblia (Salmo 23), estudo de palavras em hebraico, esboço de sermão com bloco Paralelo e Alerta, trilhas para a vida cotidiana e loja. Inclui pesquisa cruzada com Apócrifos e Livro de Enoque e seletor de temas e cores. Visual em tons de azul-petróleo e dourado (outras paletas disponíveis), em formato de celular.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Figtree:wght@400;500;600&family=Frank+Ruhl+Libre:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F7F6;--surf:#FFFFFF;--ink:#0E2A33;--mut:#53707A;--line:#D5E3E2;--water:#12505C;--spring:#1E8F8C;--gold:#B8892B;--goldbg:#F6EBCF;--onwater:#F2F7F6;--hl1:#FFF0A8;--hl2:#BFE9E4;--hl3:#F9CFC4;--warn:#FBE9E5;--warnl:#B5442E;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081C22;--surf:#0F2A32;--ink:#E6F1F0;--mut:#8FADB3;--line:#1E4048;--water:#0A3A44;--spring:#4FC3BE;--gold:#E0B456;--goldbg:#33290F;--onwater:#E6F1F0;--hl1:#5C5320;--hl2:#1F5A58;--hl3:#6B3326;--warn:#3A1D18;--warnl:#F0917D}}
+:root[data-theme="dark"]{--bg:#081C22;--surf:#0F2A32;--ink:#E6F1F0;--mut:#8FADB3;--line:#1E4048;--water:#0A3A44;--spring:#4FC3BE;--gold:#E0B456;--goldbg:#33290F;--onwater:#E6F1F0;--hl1:#5C5320;--hl2:#1F5A58;--hl3:#6B3326;--warn:#3A1D18;--warnl:#F0917D}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.5}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;padding-bottom:76px;background:var(--bg)}
+header{background:var(--water);color:var(--onwater);padding:18px 20px 16px}
+.brand{display:flex;align-items:center;gap:10px;font-family:Newsreader,serif;font-size:22px;font-weight:600}
+.drop{width:18px;height:24px;background:var(--gold);border-radius:50% 50% 50% 50%/62% 62% 38% 38%}
+header .ref{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap}
+select,.chip{font:inherit;font-size:14px;border:1px solid rgba(255,255,255,.35);background:transparent;color:var(--onwater);border-radius:20px;padding:6px 12px}
+select option{color:#0E2A33}
+main{padding:20px}
+.view{display:none}.view.on{display:block}
+h2{font-family:Newsreader,serif;font-weight:600;font-size:28px;margin:4px 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.text{font-family:Newsreader,serif;font-size:21px;line-height:1.75}
+.v{cursor:pointer;border-radius:4px;padding:1px 0}
+.v sup{font-family:Figtree;font-size:11px;color:var(--spring);font-weight:600;margin-right:4px}
+.v:hover{background:var(--line)}
+.v.sel{outline:2px solid var(--spring);outline-offset:2px}
+.h1{background:var(--hl1)}.h2{background:var(--hl2)}.h3{background:var(--hl3)}
+.hint{margin-top:22px;padding:12px 14px;border:1px dashed var(--line);border-radius:10px;color:var(--mut);font-size:14px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--surf);border-top:1px solid var(--line);display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:12px;padding:6px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7}
+nav button.on{color:var(--water);font-weight:600}
+@media (prefers-color-scheme:dark){nav button.on{color:var(--spring)}}
+.sheet{position:fixed;left:50%;transform:translate(-50%,105%);bottom:0;width:100%;max-width:480px;background:var(--surf);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25);padding:16px 20px calc(24px + env(safe-area-inset-bottom,0px));transition:transform .25s;z-index:20;max-height:82vh;overflow:auto}
+.sheet.open{transform:translate(-50%,0)}
+.sheet .vt{font-family:Newsreader,serif;font-size:17px;border-left:3px solid var(--gold);padding-left:12px;margin:6px 0 14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.acts button,.btn{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:11px 10px;cursor:pointer;text-align:left}
+.acts button:hover,.btn:hover{border-color:var(--spring)}
+.btn.pri{background:var(--water);color:var(--onwater);border-color:var(--water)}
+.sw{display:flex;gap:10px;margin:0 0 12px;align-items:center;font-size:14px;color:var(--mut)}
+.sw i{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.heb{display:flex;flex-direction:row-reverse;gap:8px;flex-wrap:wrap;margin:10px 0}
+.w{font-family:'Frank Ruhl Libre',serif;font-size:30px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:4px 12px;cursor:pointer}
+.w.on{border-color:var(--gold);background:var(--goldbg)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-family:Newsreader,serif;font-size:20px}
+.card p{margin:4px 0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;color:var(--gold);font-weight:600}
+.tog{display:flex;align-items:center;gap:10px;margin:14px 0;font-size:14px}
+.tog input{width:20px;height:20px;accent-color:var(--spring)}
+.alert{background:var(--warn);border-left:4px solid var(--warnl);border-radius:10px;padding:14px;margin-top:12px;font-size:14px}
+.alert b{color:var(--warnl)}
+ol.s{padding-left:20px;margin:8px 0}
+ol.s li{margin-bottom:8px}
+.crise{background:var(--goldbg);border-radius:12px;padding:14px;margin-top:16px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+:root[data-theme="dark"] nav button.on{color:var(--spring)}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 16px}
+.pal button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;padding:10px 6px;font:inherit;font-size:13px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pal button.on{border-color:var(--spring)}
+.pal i{width:34px;height:34px;border-radius:50%}
+.seg{display:flex;gap:6px;margin:8px 0 16px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:7px 12px;cursor:pointer}
+.seg button.on{background:var(--water);color:var(--onwater);border-color:var(--water)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.cols div{font-size:14px}
+.cols b{display:block;font-size:13px;color:var(--gold);margin-bottom:2px}
+.stat{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;background:var(--goldbg);color:var(--gold);margin-top:6px}
+.note{background:var(--goldbg);border-radius:10px;padding:12px;font-size:13px;margin-top:10px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><span class="drop"></span>Água Viva</div>
+  <div class="ref"><span class="chip">Salmos 23</span><select id="ver" aria-label="Versão"><option>ARC</option><option>ACF</option><option>Hebraico (OSHB)</option><option>Apócrifos e Enoque (pesquisa)</option></select><button class="chip" id="tema" style="cursor:pointer">Temas e cores</button></div>
+</header>
+<main>
+<section class="view on" id="v-biblia">
+  <h2>Salmos 23</h2>
+  <p class="sub">Toque em um versículo para marcar, anotar, ver o original ou abrir um esboço.</p>
+  <div class="text" id="txt"></div>
+  <div class="hint">Protótipo: o versículo 1 tem estudo de hebraico completo. Os demais mostram o menu de ações.</div>
+</section>
+
+<section class="view" id="v-estudo">
+  <h2>Estudo</h2>
+  <p class="sub">Trilhas e ferramentas de aprofundamento.</p>
+  <div class="card">
+    <span class="tag">Pesquisa cruzada</span>
+    <h3>Apócrifos e Livro de Enoque</h3>
+    <p>Escolha um tema e veja o que o cânon e os escritos do período do Segundo Templo dizem sobre ele.</p>
+    <div class="seg" id="tseg"></div>
+    <div id="xres"></div>
+    <div class="note"><b>Aviso doutrinário:</b> estes livros não fazem parte do cânon evangélico. O app os mostra como contexto histórico e pano de fundo, nunca como base de doutrina. Cada citação traz o seu estatuto.</div>
+  </div>
+  <div class="card"><h3>Livros disponíveis para pesquisa</h3>
+    <p><b>1 Enoque:</b> citado em Judas 14-15. Faz parte do cânon só na Igreja Ortodoxa Etíope.</p>
+    <p><b>Jubileus:</b> reconta Gênesis e Êxodo, com calendário próprio. Há cópias em Qumran.</p>
+    <p><b>Sabedoria de Salomão e Eclesiástico:</b> deuterocanônicos para católicos e ortodoxos.</p>
+    <p><b>1 e 2 Macabeus:</b> a revolta macabaica e a origem de Hanucá.</p>
+    <p><b>Tobias, Judite e Baruque:</b> deuterocanônicos.</p>
+    <p><b>Manuscritos do Mar Morto:</b> Qumran, incluindo fragmentos de Enoque em aramaico.</p>
+  </div>
+  <div class="card"><h3>Raízes judaicas</h3><p>Festas bíblicas, calendário hebraico, tabernáculo e templo.</p></div>
+  <div class="card"><h3>Escatologia em três níveis</h3><p>Individual, geral e cósmica.</p></div>
+  <div class="card"><h3>Dons e batismo no Espírito</h3><p>Atos 2 e 1 Coríntios 12 a 14.</p></div>
+  <div class="card"><h3>Suplemento arqueológico</h3><p>Mapas, achados e linha do tempo ligados aos versículos.</p></div>
+  <div class="card"><h3>Palavras de Jesus em aramaico</h3><p>Talita cumi, Efatá, Abba. Reconstruções aparecem marcadas como hipótese acadêmica.</p></div>
+</section>
+
+<section class="view" id="v-prega">
+  <h2>Pregação</h2>
+  <p class="sub">Esboço gerado para Salmos 23:1. Revisão do pastor antes de publicar.</p>
+  <div class="card">
+    <span class="tag">Esboço · rascunho</span>
+    <h3>O Senhor é o meu pastor</h3>
+    <ol class="s">
+      <li><b>Quem é o pastor:</b> o nome do Senhor (YHWH) e o cuidado pessoal (“meu”).</li>
+      <li><b>O que isso garante:</b> “nada me faltará”, a suficiência de Deus.</li>
+      <li><b>Como aplicar:</b> descansar na provisão em meio a dívidas, luto e incerteza.</li>
+    </ol>
+    <p><b>Louvor sugerido:</b> link para o catálogo (Spotify e YouTube), sem copiar letra.</p>
+  </div>
+  <label class="tog"><input type="checkbox" id="par"> Incluir bloco “Paralelo e Alerta”</label>
+  <div id="parbox" style="display:none">
+    <div class="card">
+      <span class="tag">Paralelo e Alerta</span>
+      <p><b>O que a Bíblia ensina:</b> só o Senhor é pastor e provedor (Sl 23; Jo 10).</p>
+      <p><b>Paralelo histórico:</b> no antigo Oriente Próximo, reis e deuses eram chamados de “pastores” do povo. Cultos de fertilidade, como o de Baal, prometiam provisão em troca de rituais.</p>
+      <p><b>Contraste:</b> aqui a provisão é graça do Deus da aliança, sem barganha (Dt 8; 1Co 10.14).</p>
+      <div class="alert"><b>Alerta pastoral:</b> buscar provisão e proteção em amuletos, consultas espirituais ou outros deuses é trocar o Pastor por outro (Dt 18.10-12). Perseverar em Cristo guarda da apostasia.</div>
+    </div>
+  </div>
+  <label class="tog"><input type="checkbox" id="ap"> Usar Apócrifos e Enoque como pano de fundo</label>
+  <div id="apbox" style="display:none"></div>
+  <button class="btn pri" onclick="toast('Enviado para revisão do pastor')">Enviar para revisão</button>
+</section>
+
+<section class="view" id="v-vida">
+  <h2>Vida cotidiana</h2>
+  <p class="sub">Trilhas bíblicas com devocional e oração guiada.</p>
+  <div class="card"><h3>Ansiedade</h3><p>7 dias · Filipenses 4 e Salmos 94.19</p></div>
+  <div class="card"><h3>Solidão</h3><p>5 dias · Salmos 68.6 e Hebreus 13.5</p></div>
+  <div class="card"><h3>Casamento e família</h3><p>10 dias · Efésios 5 e Provérbios 24.3</p></div>
+  <div class="card"><h3>Tristeza e luto</h3><p>7 dias · Salmos 34.18 e João 11</p></div>
+  <div class="crise"><b>Está passando por um momento muito difícil?</b> Você não precisa enfrentar isso sozinho. Ligue para o <b>CVV: 188</b> (24 horas, gratuito) ou procure um profissional de saúde e seu pastor.</div>
+</section>
+
+<section class="view" id="v-mais">
+  <h2>Mais</h2>
+  <p class="sub">Loja, louvor, devocional e comunidade.</p>
+  <div class="card row"><div><h3>Devocional de hoje</h3><p>Leitura, reflexão e oração do dia.</p></div><button class="btn" onclick="toast('Disponível no MVP')">Abrir</button></div>
+  <div class="card row"><div><h3>Loja cristã</h3><p>Bíblias, livros e cursos. Pix e cartão.</p></div><button class="btn" onclick="toast('Fase 4 do plano')">Ver</button></div>
+  <div class="card row"><div><h3>Louvor</h3><p>Músicas ligadas ao tema estudado.</p></div><button class="btn" onclick="toast('Fase 3 do plano')">Ouvir</button></div>
+  <div class="card row"><div><h3>Comunidade</h3><p>Grupos e pedidos de oração.</p></div><button class="btn" onclick="toast('Fase 5 do plano')">Entrar</button></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button data-v="biblia" class="on"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 19V5M9 7h6"/></svg>Bíblia</button>
+  <button data-v="estudo"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>Estudo</button>
+  <button data-v="prega"><svg viewBox="0 0 24 24"><path d="M5 4h14v12H9l-4 4z"/></svg>Pregação</button>
+  <button data-v="vida"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.600-7 10-7 10z"/></svg>Vida</button>
+  <button data-v="mais"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>Mais</button>
+</nav>
+
+<div class="sheet" id="sheet" role="dialog" aria-label="Ações do versículo">
+  <div class="row"><b id="sref"></b><button class="btn" onclick="closeSheet()">Fechar</button></div>
+  <div class="vt" id="svt"></div>
+  <div id="smain">
+    <div class="sw">Destacar <i style="background:var(--hl1)" onclick="hl(1)"></i><i style="background:var(--hl2)" onclick="hl(2)"></i><i style="background:var(--hl3)" onclick="hl(3)"></i><i onclick="hl(0)" title="Limpar"></i></div>
+    <div class="acts">
+      <button onclick="toast('Nota salva neste versículo')">Anotar</button>
+      <button onclick="showOrig()">Original (hebraico)</button>
+      <button onclick="go('prega')">Esboço de sermão</button>
+      <button onclick="toast('Músicas ligadas ao tema')">Louvor do tema</button>
+      <button onclick="go('vida')">Aplicar à vida</button>
+      <button onclick="toast('Link copiado')">Compartilhar</button>
+      <button onclick="xgo('pastor')">Cruzar com Apócrifos</button>
+    </div>
+  </div>
+  <div id="sorig" style="display:none">
+    <p class="sub" style="margin:0">Toque em uma palavra. Leia da direita para a esquerda.</p>
+    <div class="heb" id="heb"></div>
+    <div class="card" id="wd"></div>
+    <button class="btn" onclick="backMain()">Voltar</button>
+  </div>
+</div>
+<div class="sheet" id="tsheet" role="dialog" aria-label="Temas e cores">
+  <div class="row"><b>Temas e cores</b><button class="btn" onclick="closeSheet()">Fechar</button></div>
+  <p class="sub" style="margin:10px 0 0">Modo</p>
+  <div class="seg" id="mseg"></div>
+  <p class="sub" style="margin:0">Cor de destaque</p>
+  <div class="pal" id="pal"></div>
+</div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+var V=["O Senhor é o meu pastor, nada me faltará.","Deitar-me faz em verdes pastos, guia-me mansamente a águas tranquilas.","Refrigera a minha alma; guia-me pelas veredas da justiça, por amor do seu nome.","Ainda que eu andasse pelo vale da sombra da morte, não temeria mal algum, porque tu estás comigo; a tua vara e o teu cajado me consolam.","Preparas uma mesa perante mim na presença dos meus inimigos, unges a minha cabeça com óleo, o meu cálice transborda.","Certamente que a bondade e a misericórdia me seguirão todos os dias da minha vida; e habitarei na casa do Senhor por longos dias."];
+var W=[{h:"יְהוָה",t:"YHWH",s:"H3068",m:"O Senhor",n:"O nome da aliança de Deus. Em português costuma ser traduzido por “Senhor”."},{h:"רֹעִי",t:"rô‘î",s:"H7462",m:"meu pastor",n:"Raiz ra‘ah: pastorear, cuidar. O sufixo “-î” significa “meu”: cuidado pessoal."},{h:"לֹא",t:"lô",s:"H3808",m:"não",n:"Negação direta."},{h:"אֶחְסָר",t:"’eḥsār",s:"H2637",m:"faltarei",n:"Raiz ḥāsēr: ter falta, carecer. “Nada me faltará” é a suficiência de Deus."}];
+var cur=0,st={};
+function $(i){return document.getElementById(i)}
+function render(){$("txt").innerHTML=V.map(function(v,i){return '<span class="v '+(st[i]?'h'+st[i]:'')+(i==cur?' sel':'')+'" data-i="'+i+'"><sup>'+(i+1)+'</sup>'+v+'</span> '}).join("")}
+$("txt").onclick=function(e){var s=e.target.closest(".v");if(!s)return;cur=+s.dataset.i;render();$("sref").textContent="Salmos 23."+(cur+1);$("svt").textContent=V[cur];backMain();$("sheet").classList.add("open")};
+function closeSheet(){$("sheet").classList.remove("open");$("tsheet").classList.remove("open")}
+function hl(n){st[cur]=n;render();toast(n?"Versículo destacado":"Destaque removido")}
+function backMain(){$("smain").style.display="";$("sorig").style.display="none"}
+function showOrig(){if(cur!=0){toast("Neste protótipo, o original está no versículo 1");return}$("smain").style.display="none";$("sorig").style.display="";$("heb").innerHTML=W.map(function(w,i){return '<button class="w" data-k="'+i+'">'+w.h+'</button>'}).join("");word(0)}
+function word(k){var w=W[k];[].forEach.call(document.querySelectorAll(".w"),function(b,i){b.classList.toggle("on",i==k)});$("wd").innerHTML='<h3>'+w.m+'</h3><p><b>'+w.t+'</b> · Strong '+w.s+'</p><p>'+w.n+'</p>'}
+$("heb").onclick=function(e){var b=e.target.closest(".w");if(b)word(+b.dataset.k)};
+function go(v){closeSheet();[].forEach.call(document.querySelectorAll(".view"),function(s){s.classList.toggle("on",s.id=="v-"+v)});[].forEach.call(document.querySelectorAll("#nav button"),function(b){b.classList.toggle("on",b.dataset.v==v)});window.scrollTo(0,0)}
+$("nav").onclick=function(e){var b=e.target.closest("button");if(b)go(b.dataset.v)};
+$("par").onchange=function(){$("parbox").style.display=this.checked?"block":"none"};
+$("ver").onchange=function(){if(this.selectedIndex==3){go("estudo");toast("Pesquisa em Apócrifos e Enoque")}else toast("Versão: "+this.value+" (demonstração)")};
+$("tema").onclick=function(){closeSheet();$("tsheet").classList.add("open")};
+var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("on")},1800)}
+var P=[{n:"Água Viva",w:"#12505C",wd:"#0A3A44",s:"#1E8F8C",sd:"#4FC3BE",g:"#B8892B",gd:"#E0B456"},{n:"Aurora",w:"#4B3FA8",wd:"#2A2368",s:"#6C5CE7",sd:"#A99BFF",g:"#B03A6E",gd:"#FF8FBF"},{n:"Oceano",w:"#1D5FA8",wd:"#123E73",s:"#2B7DE0",sd:"#74B0FF",g:"#A8741A",gd:"#F0C060"},{n:"Floresta",w:"#2F6B3A",wd:"#1B4224",s:"#3C9A4E",sd:"#7ED68E",g:"#A8782A",gd:"#E0B456"},{n:"Pôr do sol",w:"#B2441E",wd:"#6E2810",s:"#D0521F",sd:"#FF9E6B",g:"#8F6A1A",gd:"#F5C15A"},{n:"Rosé",w:"#A3366B",wd:"#661F42",s:"#C23B80",sd:"#FF93C0",g:"#8F6A1A",gd:"#F0C060"}];
+var M=[["auto","Automático"],["light","Claro"],["dark","Escuro"],["amoled","Preto AMOLED"]],tp=0,tm="auto";
+function applyTheme(){var r=document.documentElement,p=P[tp];if(tm=="auto")r.removeAttribute("data-theme");else r.dataset.theme=tm=="light"?"light":"dark";var d=tm=="auto"?matchMedia("(prefers-color-scheme: dark)").matches:tm!="light";r.style.setProperty("--water",d?p.wd:p.w);r.style.setProperty("--spring",d?p.sd:p.s);r.style.setProperty("--gold",d?p.gd:p.g);var a={"--bg":"#000","--surf":"#0B0B0B","--line":"#242424"};for(var k in a){tm=="amoled"?r.style.setProperty(k,a[k]):r.style.removeProperty(k)}
+$("mseg").innerHTML=M.map(function(m){return '<button data-m="'+m[0]+'" class="'+(m[0]==tm?'on':'')+'">'+m[1]+'</button>'}).join("");
+$("pal").innerHTML=P.map(function(q,i){return '<button data-i="'+i+'" class="'+(i==tp?'on':'')+'"><i style="background:linear-gradient(135deg,'+q.w+','+q.s+')"></i>'+q.n+'</button>'}).join("")}
+$("mseg").onclick=function(e){var b=e.target.closest("button");if(b){tm=b.dataset.m;applyTheme();toast("Modo: "+b.textContent)}};
+$("pal").onclick=function(e){var b=e.target.closest("button");if(b){tp=+b.dataset.i;applyTheme();toast("Tema: "+P[tp].n)}};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",function(){if(tm=="auto")applyTheme()});
+var X={pastor:{n:"Pastor e rebanho",c:"Sl 23; Ez 34; Jo 10.11-16",a:"Eclesiástico 18.13; 1 Enoque 89–90",t:"Eclesiástico compara o cuidado de Deus ao de um pastor com o seu rebanho. Em 1 Enoque 89–90, os “pastores” são os governantes de Israel, em linguagem apocalíptica.",s:"Eclesiástico é deuterocanônico. 1 Enoque está fora do cânon evangélico."},anjos:{n:"Anjos e vigilantes",c:"Gn 6.1-4; Jd 6; 2Pe 2.4",a:"1 Enoque 6–16",t:"1 Enoque amplia Gênesis 6 com a história dos vigilantes que desceram à terra. Judas e 2 Pedro falam de anjos que deixaram o seu lugar, sem nomear o livro nesse ponto.",s:"1 Enoque está fora do cânon evangélico."},juizo:{n:"Juízo final",c:"Jd 14-15; Ap 20.11-15",a:"1 Enoque 1.9",t:"Judas 14-15 cita uma profecia de Enoque sobre a vinda do Senhor com seus santos, que corresponde a 1 Enoque 1.9. A igreja antiga debateu o valor do livro. Aqui ele serve de contexto histórico.",s:"1 Enoque está fora do cânon evangélico."},filho:{n:"Filho do Homem",c:"Dn 7.13-14; Mt 24.30; Mc 14.62",a:"1 Enoque 46–48",t:"As Parábolas de Enoque (caps. 37–71) apresentam uma figura celestial chamada “Filho do Homem”, o que ajuda a entender o ambiente em que Jesus usou o título. A data das Parábolas é debatida pelos estudiosos.",s:"1 Enoque está fora do cânon evangélico."},sab:{n:"Sabedoria de Deus",c:"Pv 8; Jo 1.1-3",a:"Sabedoria 7; Eclesiástico 24",t:"Sabedoria de Salomão e Eclesiástico personificam a Sabedoria ao lado de Deus, um tema que ecoa no prólogo de João.",s:"Deuterocanônicos: aceitos por católicos e ortodoxos, não por evangélicos."}};
+function xr(k){var x=X[k];[].forEach.call($("tseg").children,function(b){b.classList.toggle("on",b.dataset.k==k)});$("xres").innerHTML='<div class="cols"><div><b>Cânon</b>'+x.c+'</div><div><b>Apócrifos e Enoque</b>'+x.a+'</div></div><p>'+x.t+'</p><span class="stat">'+x.s+'</span>'}
+$("tseg").innerHTML=Object.keys(X).map(function(k){return '<button data-k="'+k+'">'+X[k].n+'</button>'}).join("");
+$("tseg").onclick=function(e){var b=e.target.closest("button");if(b)xr(b.dataset.k)};
+function xgo(k){go("estudo");xr(k)}
+$("ap").onchange=function(){var x=X.pastor;$("apbox").innerHTML='<div class="card"><span class="tag">Pano de fundo · Segundo Templo</span><p><b>Tema:</b> '+x.n+'</p><p><b>Cânon:</b> '+x.c+'</p><p><b>Apócrifos e Enoque:</b> '+x.a+'</p><p>'+x.t+'</p><div class="note">Uso no sermão: ilustra como o povo da época entendia o tema. A base doutrinária continua sendo o cânon. '+x.s+'</div></div>';$("apbox").style.display=this.checked?"block":"none"};
+xr("pastor");applyTheme();
+render();
+</script>
+<script>
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")==0){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+</script>
+</body>
+</html>
